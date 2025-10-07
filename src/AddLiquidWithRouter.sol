@@ -2,6 +2,7 @@
 pragma solidity ^0.8.13;
 
 import "./interfaces/IUniswapV2Pair.sol";
+import "./interfaces/IERC20.sol";
 
 contract AddLiquidWithRouter {
     /**
@@ -19,7 +20,13 @@ contract AddLiquidWithRouter {
     }
 
     function addLiquidityWithRouter(address usdcAddress, uint256 deadline) public {
-        // your code start here
+        uint256 usdcBalance = IERC20(usdcAddress).balanceOf(address(this));
+        uint256 ethBalance = address(this).balance;
+        IERC20(usdcAddress).approve(router, usdcBalance);
+        // In production, amountMins should be set off-chain to avoid slippage
+        IUniswapV2Router(router).addLiquidityETH{value: ethBalance}(
+            usdcAddress, usdcBalance, 0, 0, msg.sender, deadline
+        );
     }
 
     receive() external payable {}
