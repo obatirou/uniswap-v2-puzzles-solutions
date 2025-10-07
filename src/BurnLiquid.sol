@@ -19,6 +19,11 @@ contract BurnLiquid {
          *
          *     to: recipient address to receive tokenA and tokenB.
          */
-        // your code here
+        IUniswapV2Pair pair = IUniswapV2Pair(pool);
+        uint256 lpBalance = pair.balanceOf(address(this));
+        pair.transfer(pool, lpBalance);
+        // In production: return values of burn should be checked to avoid slippage
+        // A minimum amount of tokens should be taken as input of the function and calculated off-chain
+        pair.burn(address(this));
     }
 }
