@@ -2,6 +2,7 @@
 pragma solidity ^0.8.13;
 
 import "./interfaces/IERC20.sol";
+import "./interfaces/IUniswapV2Pair.sol";
 
 contract BurnLiquidWithRouter {
     /**
@@ -19,7 +20,11 @@ contract BurnLiquidWithRouter {
     }
 
     function burnLiquidityWithRouter(address pool, address usdc, address weth, uint256 deadline) public {
-        // your code start here
+        IUniswapV2Pair pair = IUniswapV2Pair(pool);
+        uint256 lpBalance = pair.balanceOf(address(this));
+        pair.approve(router, lpBalance);
+        // In production: amountsMin of tokens should be taken as input of the function and calculated off-chain
+        IUniswapV2Router(router).removeLiquidity(usdc, weth, lpBalance, 0, 0, address(this), deadline);
     }
 }
 
