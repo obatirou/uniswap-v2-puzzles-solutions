@@ -13,7 +13,7 @@ contract SimpleSwap {
      *  from USDC/WETH pool.
      *
      */
-    function performSwap(address pool, address weth, address usdc) public {
+    function performSwap(address pool, address weth, address) public {
         /**
          *     swap(uint256 amount0Out, uint256 amount1Out, address to, bytes calldata data);
          *
@@ -23,6 +23,18 @@ contract SimpleSwap {
          *     data: leave it empty.
          */
 
-        // your code start here
+        // transfer WETH to the pool
+        uint256 amountIn = IERC20(weth).balanceOf(address(this));
+        require(IERC20(weth).transfer(pool, amountIn), "Transfer failed");
+
+        // calculate the amount of USDC to receive from swap
+        // using the Uniswap v2 formula: (amountIn * reserveOut) / (reserveIn + amountIn)
+        // with 0.3% fee for liquidity providers
+        (uint256 reserveOut, uint256 reserveIn,) = IUniswapV2Pair(pool).getReserves();
+        uint256 amountInWithFee = amountIn * 997;
+        uint256 numerator = amountInWithFee * uint256(reserveOut);
+        uint256 denominator = uint256(reserveIn) * 1000 + amountInWithFee;
+        uint256 amountOut = numerator / denominator;
+        IUniswapV2Pair(pool).swap(amountOut, 0, address(this), "");
     }
 }
